@@ -14,6 +14,10 @@ Este archivo es el inventario oficial. Los directorios del piloto se organizan p
 
 Cada perfil carga su archivo JSON desde **Fincas → Cargar catálogo de fincas**. El archivo se entrega por separado y se procesa en el dispositivo. La app comienza sin lotes, campañas o mediciones de ejemplo. Los catálogos de fincas reales y el Excel de origen quedan fuera del repositorio. Las dos variantes comparten los mismos módulos y se distinguen por el perfil, el cultivo y el almacenamiento.
 
+## Entrada unificada
+
+Usa `piloto/app/` para seleccionar país, cultivo y, cuando haya varias asignaciones, el perfil. La app comparte los módulos y usa las configuraciones e identificadores de almacenamiento existentes. Los enlaces previos continúan disponibles. Elegir un perfil organiza los datos locales; no es un inicio de sesión.
+
 ## Convenciones
 
 - Carpetas: minúsculas, sin tildes y separadas por guiones.

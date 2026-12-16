@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#195f39">
+  <meta name="description" content="Muestreo y monitoreo de pH por finca y lote">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./assets/css/app.css?v=0.9.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>pH a la vista · Piloto</title>
+</head>
+<body>
+  <a class="skip-link" href="#app">Saltar al contenido</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <button id="backButton" class="icon-button" type="button" aria-label="Volver">‹</button>
+      <a class="brand" href="#/home" aria-label="pH a la vista, inicio">
+        <span class="brand-mark">pH</span>
+        <span><strong>pH a la vista</strong><small id="profile-label">Piloto de campo</small></span>
+      </a>
+      <button id="networkButton" class="network-button" type="button" aria-label="Ver estado de conexión">
+        <span class="network-dot"></span><span id="networkLabel">En línea</span>
+      </button>
+    </header>
+    <a id="profile-link" class="button secondary" href="./" hidden>Cambiar país, cultivo o perfil</a>
+    <form id="profile-form">
+      <h1>Selecciona tu perfil</h1>
+      <p class="lead">Elige el país y cultivo para abrir tu espacio de trabajo.</p>
+      <label class="field"><span>País</span><select name="country" class="select" required></select></label>
+      <label class="field"><span>Cultivo</span><select name="crop" class="select" required disabled></select></label>
+      <label class="field" hidden><span>Perfil</span><select name="profile" class="select"></select></label>
+      <button type="submit" class="button primary" disabled>Entrar</button>
+    </form>
+    <main id="app" tabindex="-1"></main>
+    <nav id="bottomNav" hidden class="bottom-nav" aria-label="Navegación principal">
+      <a href="#/home" data-nav="home"><span aria-hidden="true">⌂</span><small>Inicio</small></a>
+      <a href="#/quick" data-nav="quick"><span aria-hidden="true">pH</span><small>Medir</small></a>
+      <a href="#/farms" data-nav="farms"><span aria-hidden="true">⌑</span><small>Fincas</small></a>
+      <a href="#/sync" data-nav="sync"><span aria-hidden="true">↻</span><small>Respaldo</small></a>
+    </nav>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./launch.js?v=0.9.0"></script>
+</body>
+</html>
