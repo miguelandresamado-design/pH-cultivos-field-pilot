@@ -1,0 +1,18 @@
+{
+  "mode": "local",
+  "country": {
+    "id": "cr",
+    "name": "Costa Rica"
+  },
+  "technicians": [
+    {
+      "id": "tech-cr-02",
+      "code": "CR-002",
+      "name": "Jeudy Mora Robles",
+      "country_id": "cr"
+    }
+  ],
+  "campaigns": [],
+  "farms": [],
+  "lots": []
+}

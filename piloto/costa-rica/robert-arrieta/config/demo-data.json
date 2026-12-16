@@ -1,0 +1,18 @@
+{
+  "mode": "local",
+  "country": {
+    "id": "cr",
+    "name": "Costa Rica"
+  },
+  "technicians": [
+    {
+      "id": "tech-cr-01",
+      "code": "CR-001",
+      "name": "Robert Arrieta Cambronero",
+      "country_id": "cr"
+    }
+  ],
+  "campaigns": [],
+  "farms": [],
+  "lots": []
+}

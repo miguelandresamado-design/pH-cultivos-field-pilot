@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import {pathToFileURL} from "node:url";
+import {JSDOM} from "jsdom";
+import {IDBFactory} from "fake-indexeddb";
+
+const root = path.resolve(process.argv[2]);
+const module = p => import(pathToFileURL(path.join(root,p)).href);
+const {APP_CONFIG: config} = await module("config/app.js");
+const dom = new JSDOM(await fs.readFile(path.join(root,"index.html"),"utf8"),{url:"https://test.invalid/#/farms"});
+const w = dom.window;
+w.scrollTo = () => {};
+Object.defineProperty(w.navigator, "onLine", {value:false});
+for (const [key,value] of Object.entries({window:w,document:w.document,location:w.location,history:w.history,localStorage:w.localStorage,navigator:w.navigator,indexedDB:new IDBFactory()}))
+  Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
+globalThis.fetch = async url => {
+  const p = new URL(String(url));
+  assert(p.pathname.startsWith(root+"/config/"), "Solo se permiten recursos locales de la app");
+  return new Response(await fs.readFile(p,"utf8"));
+};
+const $ = s => document.querySelector(s);
+const wait = async fn => {
+  for(let i=0;i<150;i++) { if(fn()) return; await new Promise(r=>setTimeout(r,10)); }
+  throw new Error(document.querySelector("#app").textContent.slice(0,260));
+};
+const go = async (route, selector) => { w.location.hash="#/"+route; await wait(()=>$(selector)); };
+const submit = selector => $(selector).dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
+const value = (selector,v) => { $(selector).value=v; $(selector).dispatchEvent(new w.Event("input",{bubbles:true})); };
+await module("assets/js/app.js");
+await wait(()=>$("#catalogForm"));
+const db=await module("assets/js/core/db.js");
+const {seedDemoData}=await module("assets/js/core/seed.js");
+const {importFarmCatalog}=await module("assets/js/modules/farms.js");
+const {readBackupData,restoreBackup}=await module("assets/js/modules/backup.js");
+const {interpretValue,loadAgronomy}=await module("assets/js/modules/agronomy.js");
+const agr=await loadAgronomy();
+const c=(v)=>interpretValue(v,config.defaultCrop,agr).tone;
+const limits=config.defaultCrop==="coffee"?
+  [[4.49,"very-low"],[4.5,"low"],[5,"low"],[5.001,"adequate"],[5.5,"adequate"],[5.501,"high"],[6,"high"],[6.001,"very-high"]]:
+  [[3.99,"very-low"],[4,"low"],[5.499,"low"],[5.5,"adequate"],[6.199,"adequate"],[6.2,"high"],[7,"high"],[7.001,"very-high"]];
+for(const [p,tone] of limits) assert.equal(c(p),tone,String(p));
+let initial=await readBackupData();
+for(const table of ["farms","lots","campaigns","sessions","measurements"]) assert.equal(initial[table].length,0);
+const file=process.argv[3]?JSON.parse(await fs.readFile(process.argv[3],"utf8")):{
+  format:"ph-a-la-vista-catalog",version:1,scope:config.storageScope,farms:[{id:crypto.randomUUID(),name:"Finca de prueba",municipality:"Zona de prueba"}]};
+await assert.rejects(importFarmCatalog({...file,scope:"otro-perfil"},config),/no corresponde/);
+await assert.rejects(importFarmCatalog({...file,farms:[file.farms[0],file.farms[0]]},config),/repetidas/);
+assert.equal((await db.getAll("farms")).length,0);
+const upload=$("#catalogForm input");
+Object.defineProperty(upload,"files",{value:[{size:1000,text:async()=>JSON.stringify(file)}]});
+submit("#catalogForm");
+await wait(()=>document.querySelectorAll('[data-go^="farm/"]').length===file.farms.length);
+assert.equal(await importFarmCatalog(file,config),0);
+const imported=(await db.getAll("farms"))[0];
+await go("farmnew","#farmForm");
+value('[name="name"]',"Finca adicional");
+submit("#farmForm");
+await wait(()=>$("#app h1")?.textContent==="Finca adicional");
+const created=w.location.hash.split("/")[2];
+await go("lotnew/"+imported.id,"#lotForm");
+assert.equal($("#lotCrop").value,config.defaultCrop);
+value("#lotName","Lote de campo");
+value("#lotArea","1,85");
+submit("#lotForm");
+await wait(()=>w.location.hash==="#/lots/"+imported.id);
+const lot=(await db.getAll("lots"))[0]; assert.equal(lot.area_ha,1.85);
+await go("lotedit/"+lot.id,"#lotForm");
+value("#lotName","Lote verificado");submit("#lotForm");
+await wait(()=>w.location.hash==="#/lots/"+imported.id);
+await go("new/"+imported.id,"#newSessionForm");
+assert.equal($("#campaignMode").value,"new");
+assert.equal($("#newCampaignField").hidden,false);
+value("#newCampaignDate","2026-12-16");submit("#newSessionForm");
+await wait(()=>$("#manualPh"));
+value("#manualPh","5,50");$("#captureGps").checked=false;$("#savePoint").click();
+await wait(()=>$("#app h1")?.textContent.includes("Punto 2"));
+await go("quick","#saveQuick");
+value("#manualPh",String(limits[3][0]).replace(".",","));
+assert.equal($("#phInterpretation").textContent,interpretValue(limits[3][0],config.defaultCrop,agr).label);
+const data=await readBackupData();
+const snapshot={format:"ph-a-la-vista-backup",version:1,scope:config.storageScope,exported_at:new Date().toISOString(),data};
+assert((await seedDemoData()).farms.some(f=>f.id===created));
+globalThis.indexedDB=new IDBFactory();
+await seedDemoData();
+await restoreBackup(snapshot,config);
+const restored=await readBackupData();
+assert.equal(restored.farms.length,file.farms.length+1);
+assert.equal(restored.lots[0].name,"Lote verificado");
+assert.equal(restored.measurements[0].ph,5.5);
+const worker=await fs.readFile(path.join(root,"sw.js"),"utf8");
+for(const [_,asset] of worker.split("const allowed")[0].matchAll(/"(\.\/[^"]*)"/g)) await fs.access(path.join(root,asset.split("?")[0]));
+console.log(config.defaultCrop+": límites, catálogo local, duplicados, finca, edición de lote, primera jornada, lectura y respaldo verificados");
+w.close();

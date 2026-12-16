@@ -1,0 +1,68 @@
+{
+  "version": "cr-2026-12",
+  "notice": "Rangos del piloto Costa Rica (diciembre de 2026).",
+  "crops": {
+    "coffee": {
+      "name": "Café",
+      "provisional": false,
+      "levels": [
+        {
+          "label": "Muy bajo",
+          "tone": "very-low",
+          "maxExclusive": 4.5
+        },
+        {
+          "label": "Bajo",
+          "tone": "low",
+          "max": 5
+        },
+        {
+          "label": "Medio (adecuado)",
+          "tone": "adequate",
+          "max": 5.5
+        },
+        {
+          "label": "Alto",
+          "tone": "high",
+          "max": 6
+        },
+        {
+          "label": "Muy alto",
+          "tone": "very-high",
+          "max": 14
+        }
+      ]
+    },
+    "banana": {
+      "name": "Banano",
+      "provisional": false,
+      "levels": [
+        {
+          "maxExclusive": 4.0,
+          "label": "Muy bajo",
+          "tone": "very-low"
+        },
+        {
+          "maxExclusive": 5.5,
+          "label": "Bajo",
+          "tone": "low"
+        },
+        {
+          "maxExclusive": 6.2,
+          "label": "Medio (adecuado)",
+          "tone": "adequate"
+        },
+        {
+          "max": 7.0,
+          "label": "Alto",
+          "tone": "high"
+        },
+        {
+          "max": 14.0,
+          "label": "Muy alto",
+          "tone": "very-high"
+        }
+      ]
+    }
+  }
+}

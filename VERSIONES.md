@@ -7,6 +7,12 @@ Este archivo es el inventario oficial. Los directorios del piloto se organizan p
 | Colombia | Juan Pablo Rojas | piloto/colombia/juan-pablo-rojas/ | Café | 5 | 0.7.0 |
 | Colombia | Juan Buitrago | piloto/colombia/juan-buitrago/ | Café | 5 | 0.7.0 |
 | Colombia | Efraín Ospina | piloto/colombia/efrain-ospina/ | Café | 5 | 0.7.0 |
+| Costa Rica | Jeudy Mora Robles | piloto/costa-rica/jeudy-mora/ | Café | 4 (catálogo local) | 0.8.0 |
+| Costa Rica | Robert Arrieta Cambronero | piloto/costa-rica/robert-arrieta/ | Banano | 3 (catálogo local) | 0.8.0 |
+
+## Costa Rica
+
+Cada perfil carga su archivo JSON desde **Fincas → Cargar catálogo de fincas**. El archivo se entrega por separado y se procesa en el dispositivo. La app comienza sin lotes, campañas o mediciones de ejemplo. Los catálogos de fincas reales y el Excel de origen quedan fuera del repositorio. Las dos variantes comparten los mismos módulos y se distinguen por el perfil, el cultivo y el almacenamiento.
 
 ## Convenciones
 
