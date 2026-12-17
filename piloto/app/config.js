@@ -2,8 +2,8 @@ import { profileFile, selectedProfile } from "./profiles.js";
 
 const profile = selectedProfile;
 const baseFile = profile?.north
-  ? new URL("../costa-rica/jeudy-mora/config/app.js?v=1.0.0", import.meta.url)
-  : profileFile("app.js?v=1.0.0");
+  ? new URL("../costa-rica/jeudy-mora/config/app.js?v=1.0.1", import.meta.url)
+  : profileFile("app.js?v=1.0.1");
 const { APP_CONFIG: base } = await import(baseFile);
 export const APP_CONFIG = profile.north ? {
   ...base,

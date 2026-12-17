@@ -64,7 +64,7 @@ export async function seedDemoData() {
   const seeded = await get("meta", "seed-version");
   let data;
   if (selectedProfile.north) {
-    data = {mode:"local", country:{id:selectedProfile.countryId,name:selectedProfile.country},
+    data = {mode:"local", country:{id:selectedProfile.countryId,name:selectedProfile.fieldCountry || selectedProfile.country},
       technicians:[{id:APP_CONFIG.technicianId,name:selectedProfile.name,country_id:selectedProfile.countryId}]};
   } else {
     const response = await fetch(profileFile("demo-data.json"));

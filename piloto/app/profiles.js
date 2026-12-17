@@ -8,7 +8,7 @@ export const profiles = [
   { id: "robert-arrieta", name: "Robert Arrieta", country: "Costa Rica", crop: "Banano", path: "../costa-rica/robert-arrieta/" },
   {"id": "dania-oliva", "name": "Dania Oliva", "country": "Honduras", "crop": "Café", "north": true, "countryId": "hn", "cropId": "coffee"},
   {"id": "mardoqueo-barrera-sv", "name": "Mardoqueo Barrera Alvarez", "country": "El Salvador", "crop": "Caña", "north": true, "countryId": "sv", "cropId": "sugarcane"},
-  {"id": "mardoqueo-barrera-gt", "name": "Mardoqueo Barrera Alvarez", "country": "Guatemala", "crop": "Café", "north": true, "countryId": "gt", "cropId": "coffee"},
+  {"id": "mardoqueo-barrera-gt", "name": "Mardoqueo Barrera Alvarez", "country": "El Salvador", "fieldCountry": "Guatemala", "crop": "Café", "north": true, "countryId": "gt", "cropId": "coffee"},
   {"id": "liliam-dubon", "name": "Liliam Rocío Dubón Perdomo", "country": "Guatemala", "crop": "Aguacate", "north": true, "countryId": "gt", "cropId": "avocado"},
   {"id": "arturo-cruz", "name": "Arturo Cruz", "country": "Guatemala", "crop": "Café", "north": true, "countryId": "gt", "cropId": "coffee"}
 ];

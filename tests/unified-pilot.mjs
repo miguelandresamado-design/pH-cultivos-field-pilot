@@ -40,6 +40,15 @@ if(!profile){
  assert.equal($("[name=profile]").closest("label").hidden,true);
  change($("[name=crop]"),"Café");
  assert.equal($("[name=profile]").value,"jeudy-mora");
+ change($("[name=country]"),"El Salvador");
+ change($("[name=crop]"),"Café");
+ assert.equal($("[name=profile]").value,"mardoqueo-barrera-gt");
+ change($("[name=crop]"),"Caña");
+ assert.equal($("[name=profile]").value,"mardoqueo-barrera-sv");
+ change($("[name=country]"),"Guatemala");
+ change($("[name=crop]"),"Café");
+ assert.equal($("[name=profile]").value,"arturo-cruz");
+
 }else{
  await wait(()=>$("#app h1")?.textContent==="Fincas");
  assert.equal($("#profile-form").hidden,true);
@@ -50,6 +59,11 @@ if(!profile){
    const db=await mod("assets/js/core/db.js");
    const {seedDemoData}=await mod("assets/js/core/seed.js");
    const initial=await db.getAll("farms");
+   if(profile==="mardoqueo-barrera-gt") {
+     assert.equal((await db.getAll("technicians"))[0].country_id,"gt");
+     assert.match($("#profile-label").textContent,/El Salvador · Café · Fincas en Guatemala/);
+   }
+
    for(const row of catalog) assert(initial.some(f=>f.id==="local-farm-"+row.id),row.name);
    assert.equal(initial.length,catalog.length+(selectedProfile.north?0:1));
    assert.equal((await seedDemoData()).farms.length,initial.length,"Reabrir no duplica");
