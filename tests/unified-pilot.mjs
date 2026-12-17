@@ -59,6 +59,10 @@ if(!profile){
    const db=await mod("assets/js/core/db.js");
    const {seedDemoData}=await mod("assets/js/core/seed.js");
    const initial=await db.getAll("farms");
+   if(profile==="mardoqueo-barrera-sv") {
+     assert.equal(initial.length,4);
+     assert(initial.some(f=>f.name==="SV-CN-04"));
+   }
    if(profile==="mardoqueo-barrera-gt") {
      assert.equal((await db.getAll("technicians"))[0].country_id,"gt");
      assert.match($("#profile-label").textContent,/El Salvador · Café · Fincas en Guatemala/);

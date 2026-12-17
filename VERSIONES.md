@@ -10,14 +10,14 @@ Este archivo es el inventario oficial. Los directorios del piloto se organizan p
 | Costa Rica | Jeudy Mora Robles | piloto/costa-rica/jeudy-mora/ | Café | 4 (precargadas) | 1.0.0 |
 | Costa Rica | Robert Arrieta Cambronero | piloto/costa-rica/robert-arrieta/ | Banano | 3 (precargadas) | 1.0.0 |
 | Honduras | Dania Oliva | piloto/app/?perfil=dania-oliva | Café | 5 | 1.0.0 |
-| El Salvador | Mardoqueo Barrera | piloto/app/?perfil=mardoqueo-barrera-sv | Caña | 3 | 1.0.0 |
+| El Salvador | Mardoqueo Barrera | piloto/app/?perfil=mardoqueo-barrera-sv | Caña | 4 | 1.0.2 |
 | El Salvador | Mardoqueo Barrera | piloto/app/?perfil=mardoqueo-barrera-gt | Café | 2 en Guatemala | 1.0.1 |
 | Guatemala | Liliam Dubón | piloto/app/?perfil=liliam-dubon | Aguacate | 3 | 1.0.0 |
 | Guatemala | Arturo Cruz | piloto/app/?perfil=arturo-cruz | Café | 5 | 1.0.0 |
 
 ## Costa Rica y Clúster Norte CAC
 
-En `piloto/app/`, los catálogos se inicializan automáticamente por perfil. Costa Rica: cuatro fincas de café y tres de banano. El selector usa el país del técnico. Mardoqueo entra desde El Salvador para ambos cultivos; sus fincas de café mantienen Guatemala como ubicación. Clúster Norte: cinco fincas de café en Honduras, tres de caña en El Salvador, siete de café y tres de aguacate en Guatemala. Un registro de caña queda pendiente de confirmar país. Los catálogos públicos usan códigos y los perfiles conservan los nombres ya guardados en su dispositivo. No hay lotes, campañas ni mediciones de ejemplo para estos perfiles. La clave de nombres se entrega por separado.
+En `piloto/app/`, los catálogos se inicializan automáticamente por perfil. Costa Rica: cuatro fincas de café y tres de banano. El selector usa el país del técnico. Mardoqueo entra desde El Salvador para ambos cultivos; sus fincas de café mantienen Guatemala como ubicación. Clúster Norte: cinco fincas de café en Honduras, cuatro de caña en El Salvador, siete de café y tres de aguacate en Guatemala. Los catálogos públicos usan códigos y los perfiles conservan los nombres ya guardados en su dispositivo. No hay lotes, campañas ni mediciones de ejemplo para estos perfiles. La clave de nombres se entrega por separado.
 
 ## Entrada unificada
 

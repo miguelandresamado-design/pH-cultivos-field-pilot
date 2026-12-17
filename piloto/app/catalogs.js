@@ -65,6 +65,10 @@ export const catalogs = {
     {
       "id": "2db5f42f-7449-5ea7-b064-b3a75af2a348",
       "name": "SV-CN-03"
+    },
+    {
+      "id": "9f531b45-ccbe-5a6e-9558-4271f3960d03",
+      "name": "SV-CN-04"
     }
   ],
   "mardoqueo-barrera-gt": [

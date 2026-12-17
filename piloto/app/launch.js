@@ -7,7 +7,7 @@ if (selectedProfile) {
   headerLink.hidden = false;
   document.querySelector("#profile-label").textContent = `${selectedProfile.country} · ${selectedProfile.crop}${selectedProfile.fieldCountry ? ` · Fincas en ${selectedProfile.fieldCountry}` : ""}`;
   document.querySelector("#bottomNav").hidden = false;
-  import("./assets/js/app.js?v=1.0.1").catch(() => {
+  import("./assets/js/app.js?v=1.0.2").catch(() => {
     document.querySelector("#app").textContent = "No se pudo iniciar este perfil. Vuelve a abrir la app con conexión.";
   });
 } else {

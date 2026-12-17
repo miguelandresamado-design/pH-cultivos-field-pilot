@@ -8,7 +8,7 @@ import { summarize, validPh, decimal } from "./modules/stats.js";
 import { loadAgronomy, interpretValue } from "./modules/agronomy.js";
 import { enqueue, pendingOperations, discardPendingForRecord } from "./modules/sync.js";
 import { requestPosition } from "./modules/geolocation.js";
-import { YKS01Adapter } from "./modules/bluetooth.js?v=1.0.1";
+import { YKS01Adapter } from "./modules/bluetooth.js?v=1.0.2";
 import { lineChart, seriesColor, trendText, heatPlot } from "./modules/charts.js";
 import { downloadCSV } from "./modules/csv.js";
 import { activeLots, normalizeLotInput, validateLotInput } from "./modules/lots.js";
