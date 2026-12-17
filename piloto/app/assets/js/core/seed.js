@@ -1,4 +1,6 @@
-import { profileFile } from "../../../profiles.js";
+import { APP_CONFIG } from "../../../config.js";
+import { importFarmCatalog } from "../modules/farms.js";
+import { profileFile, profileCatalog, selectedProfile } from "../../../profiles.js";
 import { get, getAll, put, putMany } from "./db.js";
 import { summarize } from "../modules/stats.js";
 
@@ -60,11 +62,20 @@ function historicalRecords(data) {
 
 export async function seedDemoData() {
   const seeded = await get("meta", "seed-version");
-  const response = await fetch(profileFile("demo-data.json"));
-  if (!response.ok) throw new Error("No fue posible cargar los datos de entrenamiento");
-  const data = await response.json();
+  let data;
+  if (selectedProfile.north) {
+    data = {mode:"local", country:{id:selectedProfile.countryId,name:selectedProfile.country},
+      technicians:[{id:APP_CONFIG.technicianId,name:selectedProfile.name,country_id:selectedProfile.countryId}]};
+  } else {
+    const response = await fetch(profileFile("demo-data.json"));
+    if (!response.ok) throw new Error("No fue posible cargar el perfil");
+    data = await response.json();
+  }
   if (data.mode === "local") {
     await putMany("technicians", data.technicians);
+    if (profileCatalog?.length) await importFarmCatalog({
+      format:"ph-a-la-vista-catalog", version:1, scope:APP_CONFIG.storageScope, farms:profileCatalog
+    }, APP_CONFIG);
     const [farms, lots, campaigns] = await Promise.all(["farms", "lots", "campaigns"].map(getAll));
     return {...data, farms, lots, campaigns: campaigns.sort((a,b) => a.date.localeCompare(b.date))};
   }

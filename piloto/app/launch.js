@@ -7,7 +7,7 @@ if (selectedProfile) {
   headerLink.hidden = false;
   document.querySelector("#profile-label").textContent = `${selectedProfile.country} · ${selectedProfile.crop}`;
   document.querySelector("#bottomNav").hidden = false;
-  import("./assets/js/app.js?v=0.9.0").catch(() => {
+  import("./assets/js/app.js?v=1.0.0").catch(() => {
     document.querySelector("#app").textContent = "No se pudo iniciar este perfil. Vuelve a abrir la app con conexión.";
   });
 } else {

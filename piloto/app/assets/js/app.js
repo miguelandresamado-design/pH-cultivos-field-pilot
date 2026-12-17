@@ -2,18 +2,18 @@ import { createSession, saveLot, reviseLastPoint } from "./modules/workflow.js";
 import { snapshotReading, commitMeasurement } from "./modules/capture.js";
 import { exportBackup, restoreBackup } from "./modules/backup.js";
 import { get, getAll, put, remove, setStorageScope } from "./core/db.js";
-import { createLocalFarm, importFarmCatalog } from "./modules/farms.js";
+import { createLocalFarm } from "./modules/farms.js";
 import { seedDemoData } from "./core/seed.js";
 import { summarize, validPh, decimal } from "./modules/stats.js";
 import { loadAgronomy, interpretValue } from "./modules/agronomy.js";
 import { enqueue, pendingOperations, discardPendingForRecord } from "./modules/sync.js";
 import { requestPosition } from "./modules/geolocation.js";
-import { YKS01Adapter } from "./modules/bluetooth.js?v=0.9.0";
+import { YKS01Adapter } from "./modules/bluetooth.js?v=1.0.0";
 import { lineChart, seriesColor, trendText, heatPlot } from "./modules/charts.js";
 import { downloadCSV } from "./modules/csv.js";
 import { activeLots, normalizeLotInput, validateLotInput } from "./modules/lots.js";
-import { profileFile } from "../../profiles.js";
-const { APP_CONFIG } = await import(profileFile("app.js?v=0.9.0"));
+import { catalogCode } from "../../profiles.js";
+import { APP_CONFIG } from "../../config.js";
 import { PilotAuth } from "./modules/auth.js";
 import { PilotRemote } from "./modules/remote.js";
 
@@ -60,7 +60,11 @@ function currentLot(lotId) { return demoData.lots.find(item => item.id === lotId
 function currentCampaign(campaignId) { return demoData.campaigns.find(item => item.id === campaignId); }
 function formatDate(value) { return new Intl.DateTimeFormat("es-CR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value)); }
 function formatNumber(value) { return Number.isFinite(value) ? value.toFixed(2) : "—"; }
-function cropName(crop) { return agronomy?.crops?.[crop]?.name || (crop === "banana" ? "Banano" : "Café"); }
+function cropName(crop) { return agronomy?.crops?.[crop]?.name || ({banana:"Banano",coffee:"Café",sugarcane:"Caña",avocado:"Aguacate"})[crop] || crop; }
+function farmLabel(farm) {
+  const code = catalogCode(farm.id) || (farm.id.startsWith("local-farm-") ? "" : farm.code);
+  return code && farm.name !== code ? `${code} · ${farm.name}` : farm.name;
+}
 function allowedCrops() { return APP_CONFIG.allowedCrops || (state.selectedCountry==="co"?["coffee"]:["coffee","banana"]); }
 function defaultCrop(farmId=null) { const crops=farmId?[...new Set(lotsForFarm(farmId,true).map(l=>l.crop))]:[]; return allowedCrops().includes(state.selectedCrop)?state.selectedCrop:crops.length===1?crops[0]:APP_CONFIG.defaultCrop||allowedCrops()[0]; }
 function pendingList(sessions) { return sessions.filter(s=>s.technician_id===activeTechnician().id&&s.status==="in_progress").map(s=>`<div class="resume-card"><div><strong>Muestreo sin finalizar</strong><span>${escapeHTML(currentFarm(s.farm_id)?.name)} · ${escapeHTML(currentLot(s.lot_id)?.name)}</span></div><button class="text-link" data-go="capture/${s.id}">Continuar</button></div>`).join(""); }
@@ -118,14 +122,14 @@ async function farmsView() {
   const farms = farmsForTechnician();
   const sessions = await getAll("sessions");
   const activeSession = sessions.find(item => item.technician_id === activeTechnician().id && item.status === "in_progress");
-  return `${heading("Trabajo de campo", "Fincas", "Selecciona una finca o agrega una nueva.")}${pendingList(sessions)}<button class="button primary" type="button" data-go="farmnew">Agregar finca</button><details><summary>Cargar catálogo de fincas</summary><form id="catalogForm"><label class="field"><span>Archivo de este perfil</span><input name="catalog" type="file" accept=".json,application/json" required><small>El archivo se procesa en este dispositivo.</small></label><button class="button secondary" type="submit">Cargar fincas</button><p role="status"></p></form></details>${farms.length ? `<div class="list">${farms.map(farm => { const crops = [...new Set(lotsForFarm(farm.id).map(lot => cropName(lot.crop)))]; return `<button class="list-item" type="button" data-go="farm/${farm.id}"><span><strong>${escapeHTML(farm.code)} · ${escapeHTML(farm.name)}</strong><span>${lotsForFarm(farm.id).length} lotes · ${escapeHTML(crops.join(" y ") || cropName(defaultCrop()))} · ${escapeHTML(farm.municipality || farm.region || "Ubicación pendiente")}</span></span><b>›</b></button>`; }).join("")}</div>` : `<div class="empty-state">Carga el catálogo asignado o agrega una finca para empezar.</div>`}`;
+  return `${heading("Trabajo de campo", "Fincas", "Selecciona una finca o agrega una nueva.")}${pendingList(sessions)}<button class="button primary" type="button" data-go="farmnew">Agregar finca</button>${farms.length ? `<div class="list">${farms.map(farm => { const crops = [...new Set(lotsForFarm(farm.id).map(lot => cropName(lot.crop)))]; return `<button class="list-item" type="button" data-go="farm/${farm.id}"><span><strong>${escapeHTML(farmLabel(farm))}</strong><span>${lotsForFarm(farm.id).length} lotes · ${escapeHTML(crops.join(" y ") || cropName(defaultCrop()))} · ${escapeHTML(farm.municipality || farm.region || "Ubicación pendiente")}</span></span><b>›</b></button>`; }).join("")}</div>` : `<div class="empty-state">Agrega una finca para empezar.</div>`}`;
 }
 
 function farmFormView() {
   return `${heading("Fincas", "Agregar finca", "Guarda la finca y luego agrega sus lotes.")}<form id="farmForm">
     <label class="field"><span>Nombre de la finca</span><input class="input" name="name" maxlength="80" required placeholder="Ej. El Mirador"></label>
     <label class="field"><span>Municipio o zona <small>(opcional)</small></span><input class="input" name="municipality" maxlength="80"></label>
-    <div class="readonly-field"><span>País y cultivo del perfil</span><strong>${escapeHTML(demoData.country.name)} · ${escapeHTML(allowedCrops().map(crop => crop === "banana" ? "Banano" : "Café").join(" / "))}</strong></div>
+    <div class="readonly-field"><span>País y cultivo del perfil</span><strong>${escapeHTML(demoData.country.name)} · ${escapeHTML(allowedCrops().map(cropName).join(" / "))}</strong></div>
     <p id="farmFormError" class="form-error" role="alert"></p>
     <button class="button primary" type="submit">Guardar finca</button>
     <button class="button secondary" type="button" data-go="farms">Cancelar</button>
@@ -137,7 +141,7 @@ async function farmView(farmId) {
   if (!farm || farm.technician_id !== activeTechnician().id) return notFoundView();
   const lots = lotsForFarm(farmId);
   const location = [farm.region, farm.municipality, farm.village].filter(Boolean).join(" · ");
-  return `${heading("Finca", farm.name, `${farm.code} · ${location || "Ubicación pendiente"} · ${lots.length} lotes activos`)}<div class="section-title"><h2>Lotes</h2><button class="text-link" type="button" data-go="lots/${farmId}">Administrar</button></div>${lots.length ? lots.map(lot => `<article class="card lot-card"><div class="row"><div><h3>${escapeHTML(lot.name)}</h3><p class="meta">${escapeHTML(cropName(lot.crop))} · ${lot.area_ha ? `${formatNumber(Number(lot.area_ha))} ha` : "Área pendiente"}${lot.planting_year ? ` · siembra ${lot.planting_year}` : " · año pendiente"}</p></div><button class="icon-action" type="button" data-go="history/${lot.id}">Historial</button></div></article>`).join("") : `<div class="empty-state">Esta finca todavía no tiene lotes activos.<br>Agrega el primero para iniciar una jornada.</div><button class="button secondary" type="button" data-go="lotnew/${farmId}">Agregar lote</button>`}${lots.length >= 2 ? `<button class="button secondary" type="button" data-go="compare/${farmId}">Comparar evolución de lotes</button><button class="button secondary" type="button" data-go="maps/${farmId}">Comparar distribución espacial</button>` : ""}<button class="button primary" type="button" data-go="new/${farmId}" ${lots.length ? "" : "disabled"}>Nueva jornada de muestreo</button>`;
+  return `${heading("Finca", farmLabel(farm), `${location || "Ubicación pendiente"} · ${lots.length} lotes activos`)}<div class="section-title"><h2>Lotes</h2><button class="text-link" type="button" data-go="lots/${farmId}">Administrar</button></div>${lots.length ? lots.map(lot => `<article class="card lot-card"><div class="row"><div><h3>${escapeHTML(lot.name)}</h3><p class="meta">${escapeHTML(cropName(lot.crop))} · ${lot.area_ha ? `${formatNumber(Number(lot.area_ha))} ha` : "Área pendiente"}${lot.planting_year ? ` · siembra ${lot.planting_year}` : " · año pendiente"}</p></div><button class="icon-action" type="button" data-go="history/${lot.id}">Historial</button></div></article>`).join("") : `<div class="empty-state">Esta finca todavía no tiene lotes activos.<br>Agrega el primero para iniciar una jornada.</div><button class="button secondary" type="button" data-go="lotnew/${farmId}">Agregar lote</button>`}${lots.length >= 2 ? `<button class="button secondary" type="button" data-go="compare/${farmId}">Comparar evolución de lotes</button><button class="button secondary" type="button" data-go="maps/${farmId}">Comparar distribución espacial</button>` : ""}<button class="button primary" type="button" data-go="new/${farmId}" ${lots.length ? "" : "disabled"}>Nueva jornada de muestreo</button>`;
 }
 
 async function lotsView(farmId) {
@@ -161,7 +165,7 @@ async function newSessionView(farmId) {
   if (!farm || farm.technician_id !== activeTechnician().id) return notFoundView();
   const lots = lotsForFarm(farmId);
   if (!lots.length) return `${heading("Preparación", "Nueva jornada", farm.name)}<div class="empty-state">Primero debes agregar al menos un lote activo.</div><button class="button primary" type="button" data-go="lotnew/${farm.id}">Agregar lote</button>`;
-  return `${heading("Preparación", "Nueva jornada", "Define el lote, la campaña y el número de puntos.")}<form id="newSessionForm"><label class="field"><span>Finca asignada</span><div class="readonly-field"><strong>${escapeHTML(farm.code)} · ${escapeHTML(farm.name)}</strong><small>Solo lectura</small></div></label><label class="field"><span>Lote y cultivo</span><select id="lotSelect" class="select">${lots.map(item => `<option value="${item.id}">${escapeHTML(item.name)} · ${escapeHTML(cropName(item.crop))}${item.area_ha ? ` · ${formatNumber(Number(item.area_ha))} ha` : ""}</option>`).join("")}</select></label><label class="field"><span>Campaña de muestreo</span><select id="campaignMode" class="select"><option value="existing" ${demoData.campaigns.length ? "" : "disabled"}>Usar campaña existente</option><option value="new" ${demoData.campaigns.length ? "" : "selected"}>Crear nueva campaña</option></select></label><label class="field" id="existingCampaignField" ${demoData.campaigns.length ? "" : "hidden"}><span>Campaña existente</span><select id="campaignSelect" class="select">${demoData.campaigns.map(item => `<option value="${item.id}" ${item.id === state.mapCampaignId ? "selected" : ""}>${escapeHTML(item.name)}</option>`).join("")}</select></label><label class="field" id="newCampaignField" ${demoData.campaigns.length ? "hidden" : ""}><span>Fecha de nueva campaña</span><input class="input" id="newCampaignDate" type="date"><small>Podrás usar esta campaña para muestrear otros lotes.</small></label><p id="newSessionError" role="alert"></p><label class="field"><span>Protocolo</span><select id="targetSelect" class="select"><option value="10">10 puntos</option><option value="15">15 puntos</option></select></label><div class="protocol-card"><span class="icon-tile">⌁</span><span><strong>Recorrido en zigzag</strong><span>GPS y temperatura se guardan cuando estén disponibles.</span></span></div><button class="button primary" type="submit">Iniciar submuestreo</button></form>`;
+  return `${heading("Preparación", "Nueva jornada", "Define el lote, la campaña y el número de puntos.")}<form id="newSessionForm"><label class="field"><span>Finca asignada</span><div class="readonly-field"><strong>${escapeHTML(farmLabel(farm))}</strong><small>Solo lectura</small></div></label><label class="field"><span>Lote y cultivo</span><select id="lotSelect" class="select">${lots.map(item => `<option value="${item.id}">${escapeHTML(item.name)} · ${escapeHTML(cropName(item.crop))}${item.area_ha ? ` · ${formatNumber(Number(item.area_ha))} ha` : ""}</option>`).join("")}</select></label><label class="field"><span>Campaña de muestreo</span><select id="campaignMode" class="select"><option value="existing" ${demoData.campaigns.length ? "" : "disabled"}>Usar campaña existente</option><option value="new" ${demoData.campaigns.length ? "" : "selected"}>Crear nueva campaña</option></select></label><label class="field" id="existingCampaignField" ${demoData.campaigns.length ? "" : "hidden"}><span>Campaña existente</span><select id="campaignSelect" class="select">${demoData.campaigns.map(item => `<option value="${item.id}" ${item.id === state.mapCampaignId ? "selected" : ""}>${escapeHTML(item.name)}</option>`).join("")}</select></label><label class="field" id="newCampaignField" ${demoData.campaigns.length ? "hidden" : ""}><span>Fecha de nueva campaña</span><input class="input" id="newCampaignDate" type="date"><small>Podrás usar esta campaña para muestrear otros lotes.</small></label><p id="newSessionError" role="alert"></p><label class="field"><span>Protocolo</span><select id="targetSelect" class="select"><option value="10">10 puntos</option><option value="15">15 puntos</option></select></label><div class="protocol-card"><span class="icon-tile">⌁</span><span><strong>Recorrido en zigzag</strong><span>GPS y temperatura se guardan cuando estén disponibles.</span></span></div><button class="button primary" type="submit">Iniciar submuestreo</button></form>`;
 }
 
 async function measurementsForSession(sessionId) { return (await getAll("measurements")).filter(item => item.session_id === sessionId && !item.voided_at).sort((a, b) => a.sample_number - b.sample_number); }
@@ -347,28 +351,6 @@ async function saveReading(sessionId=null) {
 }
 
 function bind(name, id) {
-  const catalogForm = app.querySelector("#catalogForm");
-  catalogForm?.addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = catalogForm.querySelector("button");
-    if (button.disabled) return;
-    const status = catalogForm.querySelector("[role=status]");
-    const file = catalogForm.elements.namedItem("catalog").files[0];
-    if (!file || file.size > 65536) { status.textContent = "Selecciona el catálogo JSON de tu perfil (hasta 64 KB)."; return; }
-    button.disabled = true;
-    try {
-      let payload;
-      try { payload = JSON.parse(await file.text()); }
-      catch { throw new Error("No se pudo leer el catálogo JSON."); }
-      const added = await importFarmCatalog(payload, APP_CONFIG);
-      demoData.farms = await getAll("farms");
-      const message = added ? `${added} finca(s) agregada(s).` : "Estas fincas ya están en el dispositivo.";
-      if (catalogForm.isConnected) await render();
-      toast(message);
-    } catch (error) { status.textContent = error.message; }
-    finally { button.disabled = false; }
-  });
-
   const farmForm = app.querySelector("#farmForm");
   farmForm?.addEventListener("submit", async event => {
     event.preventDefault();

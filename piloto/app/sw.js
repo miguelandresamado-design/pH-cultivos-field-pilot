@@ -1,14 +1,14 @@
 const CACHE_PREFIX = "ph-a-la-vista-unificada-";
-const CACHE = `${CACHE_PREFIX}v9-selector`;
+const CACHE = `${CACHE_PREFIX}v10-cac-precargado`;
 const ASSETS = [
-  "./", "./index.html", "./manifest.webmanifest", "./assets/css/app.css?v=0.9.0",
-  "./assets/js/app.js?v=0.9.0", "./assets/js/core/db.js", "./assets/js/core/seed.js",
+  "./", "./index.html", "./manifest.webmanifest", "./assets/css/app.css?v=1.0.0",
+  "./assets/js/app.js?v=1.0.0", "./assets/js/core/db.js", "./assets/js/core/seed.js",
   "./assets/js/modules/workflow.js", "./assets/js/modules/capture.js", "./assets/js/modules/stats.js", "./assets/js/modules/agronomy.js", "./assets/js/modules/sync.js",
-  "./assets/js/modules/geolocation.js", "./assets/js/modules/bluetooth.js?v=0.9.0", "./assets/js/modules/charts.js",
+  "./assets/js/modules/geolocation.js", "./assets/js/modules/bluetooth.js?v=1.0.0", "./assets/js/modules/charts.js",
   "./assets/js/modules/csv.js", "./assets/js/modules/auth.js", "./assets/js/modules/remote.js",
-  "./launch.js?v=0.9.0", "./profiles.js",
+  "./launch.js?v=1.0.0", "./profiles.js", "./config.js", "./catalogs.js", "./norte-agronomy.json",
   ...["colombia/juan-pablo-rojas","colombia/juan-buitrago","colombia/efrain-ospina","costa-rica/jeudy-mora","costa-rica/robert-arrieta"]
-    .flatMap(profile => ["app.js?v=0.9.0","demo-data.json","agronomy.json"].map(file => `../${profile}/config/${file}`)),
+    .flatMap(profile => ["app.js?v=1.0.0","demo-data.json","agronomy.json"].map(file => `../${profile}/config/${file}`)),
   "./assets/js/modules/lots.js", "./assets/js/modules/farms.js", "./assets/js/modules/backup.js",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"
 ];

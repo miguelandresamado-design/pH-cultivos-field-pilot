@@ -1,3 +1,4 @@
+import { catalogCode } from "../../../profiles.js";
 import { isLocalFarm } from "./farms.js";
 import { openDB, getAll } from "../core/db.js";
 const TABLES = ["technicians", "farms", "lots", "campaigns", "sessions", "measurements"];
@@ -103,7 +104,9 @@ export async function restoreBackup(snapshot, config) {
       const farms = new Map(all.farms.map(row => [row.id, row]));
       for (const row of snapshot.data.farms) {
         if (row.technician_id !== config.technicianId || (!farms.has(row.id) && !isLocalFarm(row))) throw new Error("El respaldo contiene una finca ajena o inválida.");
-        if (!farms.has(row.id)) {
+        const current = farms.get(row.id), codeLabel = catalogCode(row.id);
+        // Restore a previous local name over the default code, but keep a name already saved here.
+        if (!current || (codeLabel && current.name === codeLabel && row.name !== codeLabel && isLocalFarm(row))) {
           const {id, code, name, municipality, region, technician_id, created_at} = row;
           farms.set(id, {id, code, name, municipality, region, technician_id, created_at});
         }

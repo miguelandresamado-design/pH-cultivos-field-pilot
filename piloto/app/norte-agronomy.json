@@ -1,0 +1,98 @@
+{
+  "version": "norte-cac-2026-12",
+  "crops": {
+    "coffee": {
+      "name": "Café",
+      "provisional": false,
+      "levels": [
+        {
+          "maxExclusive": 4.5,
+          "label": "Muy bajo",
+          "tone": "very-low"
+        },
+        {
+          "max": 5,
+          "label": "Bajo",
+          "tone": "low"
+        },
+        {
+          "max": 6.5,
+          "label": "Medio (adecuado)",
+          "tone": "adequate"
+        },
+        {
+          "maxExclusive": 7,
+          "label": "Alto",
+          "tone": "high"
+        },
+        {
+          "max": 14,
+          "label": "Muy alto",
+          "tone": "very-high"
+        }
+      ]
+    },
+    "sugarcane": {
+      "name": "Caña",
+      "provisional": false,
+      "levels": [
+        {
+          "maxExclusive": 4,
+          "label": "Muy bajo",
+          "tone": "very-low"
+        },
+        {
+          "maxExclusive": 5.5,
+          "label": "Bajo",
+          "tone": "low"
+        },
+        {
+          "maxExclusive": 6.5,
+          "label": "Medio (adecuado)",
+          "tone": "adequate"
+        },
+        {
+          "maxExclusive": 8,
+          "label": "Alto",
+          "tone": "high"
+        },
+        {
+          "max": 14,
+          "label": "Muy alto",
+          "tone": "very-high"
+        }
+      ]
+    },
+    "avocado": {
+      "name": "Aguacate",
+      "provisional": false,
+      "levels": [
+        {
+          "maxExclusive": 5,
+          "label": "Muy bajo",
+          "tone": "very-low"
+        },
+        {
+          "maxExclusive": 5.5,
+          "label": "Bajo",
+          "tone": "low"
+        },
+        {
+          "maxExclusive": 6.5,
+          "label": "Medio (adecuado)",
+          "tone": "adequate"
+        },
+        {
+          "maxExclusive": 7,
+          "label": "Alto",
+          "tone": "high"
+        },
+        {
+          "max": 14,
+          "label": "Muy alto",
+          "tone": "very-high"
+        }
+      ]
+    }
+  }
+}
